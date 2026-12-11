@@ -76,7 +76,8 @@ void usage() {
          "      --openjtalk_dict DIR  OpenJTalk dictionary (Japanese voices)\n"
          "      --data_dir DIR        base folder for Chinese/Japanese data\n"
          "      --json-input          one JSON object per line: text, "
-         "output_file, speaker_id\n"
+         "output_file, speaker_id,\n"
+         "                            noise_scale, noise_w, length_scale\n"
          "  -q, --quiet               no log\n"
          "      --version             print the Piper version\n";
 }
@@ -347,6 +348,10 @@ int run(int argc, char *argv[]) {
       const json request = json::parse(line);
       piper_synthesize_options options = defaults;
       options.speaker_id = request.value("speaker_id", options.speaker_id);
+      // Ton propre à cette phrase ; sans ces clés, les réglages du lancement
+      options.noise_scale = request.value("noise_scale", options.noise_scale);
+      options.noise_w_scale = request.value("noise_w", options.noise_w_scale);
+      options.length_scale = request.value("length_scale", options.length_scale);
       const std::string fallback =
           args.outputFile.empty() ? automaticName() : args.outputFile;
       speak(request.at("text").get<std::string>(), options,
