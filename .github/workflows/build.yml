@@ -1,0 +1,58 @@
+name: Build piper.exe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['cli/**', 'package.ps1', '.github/workflows/build.yml']
+
+permissions:
+  contents: read
+
+env:
+  PIPER_VERSION: 1.9.1
+  # Commit of the tag v1.9.1
+  PIPER_COMMIT: f75591b90419460f8ae6414389ebe313b6cfbe73
+
+jobs:
+  windows:
+    # Same image as piper1-gpl's own Windows build of libpiper
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: OHF-Voice/piper1-gpl
+          ref: ${{ env.PIPER_COMMIT }}
+          path: piper1-gpl
+
+      - name: Use our command line
+        shell: pwsh
+        run: Copy-Item cli/* piper1-gpl/libpiper/src/main/ -Force
+
+      - name: Configure
+        working-directory: piper1-gpl/libpiper
+        shell: pwsh
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_INSTALL_PREFIX=$PWD/install"
+
+      - name: Build
+        working-directory: piper1-gpl/libpiper
+        shell: pwsh
+        run: cmake --build build --config Release
+
+      - name: Install
+        working-directory: piper1-gpl/libpiper
+        shell: pwsh
+        run: cmake --install build --config Release
+
+      - name: Package
+        shell: pwsh
+        run: ./package.ps1 -Source piper1-gpl -Destination dist/piper -Version $env:PIPER_VERSION -Commit $env:PIPER_COMMIT
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: piper-windows-x64-${{ env.PIPER_VERSION }}
+          path: dist/
+          if-no-files-found: error
