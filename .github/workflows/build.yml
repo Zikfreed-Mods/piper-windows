@@ -1,4 +1,4 @@
-name: Build piper.exe
+name: Compiler piper.exe
 
 on:
   workflow_dispatch:
@@ -11,12 +11,12 @@ permissions:
 
 env:
   PIPER_VERSION: 1.9.1
-  # Commit of the tag v1.9.1
+  # Commit du tag v1.9.1
   PIPER_COMMIT: f75591b90419460f8ae6414389ebe313b6cfbe73
 
 jobs:
   windows:
-    # Same image as piper1-gpl's own Windows build of libpiper
+    # La même machine que piper1-gpl pour sa propre compilation de libpiper
     runs-on: windows-2025-vs2026
     timeout-minutes: 40
     steps:
@@ -28,26 +28,26 @@ jobs:
           ref: ${{ env.PIPER_COMMIT }}
           path: piper1-gpl
 
-      - name: Use our command line
+      - name: Mettre notre ligne de commande
         shell: pwsh
         run: Copy-Item cli/* piper1-gpl/libpiper/src/main/ -Force
 
-      - name: Configure
+      - name: Configurer
         working-directory: piper1-gpl/libpiper
         shell: pwsh
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_INSTALL_PREFIX=$PWD/install"
 
-      - name: Build
+      - name: Compiler
         working-directory: piper1-gpl/libpiper
         shell: pwsh
         run: cmake --build build --config Release
 
-      - name: Install
+      - name: Installer
         working-directory: piper1-gpl/libpiper
         shell: pwsh
         run: cmake --install build --config Release
 
-      - name: Package
+      - name: Emballer
         shell: pwsh
         run: ./package.ps1 -Source piper1-gpl -Destination dist/piper -Version $env:PIPER_VERSION -Commit $env:PIPER_COMMIT
 

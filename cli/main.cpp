@@ -1,15 +1,15 @@
-// Standalone command line for libpiper (OHF-Voice/piper1-gpl), Windows only.
+// Ligne de commande autonome pour libpiper (OHF-Voice/piper1-gpl), Windows seulement.
 //
-// Drop-in replacement for the piper.exe of rhasspy/piper 2023.11.14-2:
-// UTF-8 text on standard input, 16-bit PCM WAV file out, path of the WAV file
-// printed on standard output, log on standard error.
+// Remplace le piper.exe de rhasspy/piper 2023.11.14-2 : texte UTF-8 sur l'entrée
+// standard, fichier WAV PCM 16 bits, chemin du WAV écrit sur la sortie standard,
+// journal sur la sortie d'erreur.
 //
-// Differences with upstream's libpiper/src/main/main.cpp: voice settings come
-// from the voice's .onnx.json, 16-bit PCM instead of 32-bit float, silence
-// between sentences, real-time factor in the log, and non-ASCII paths (the
-// manifest next to this file makes UTF-8 the code page of the process).
+// Différences avec libpiper/src/main/main.cpp : réglages lus dans le .onnx.json de
+// la voix, PCM 16 bits au lieu de 32 bits flottants, silence entre les phrases,
+// facteur temps réel dans le journal, et chemins accentués (le manifeste à côté de
+// ce fichier met le programme en UTF-8).
 //
-// License: GPL-3.0-or-later, like libpiper.
+// Licence : GPL-3.0 ou plus récente, comme libpiper.
 
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
@@ -185,8 +185,8 @@ Audio synthesize(piper_synthesizer *synth, const std::string &text,
       audio.sampleRate = chunk.sample_rate;
     }
 
-    // One chunk per sentence. The old piper.exe brought every sentence to full
-    // volume; do the same so that voices keep the same loudness.
+    // Un morceau par phrase. L'ancien piper.exe mettait chaque phrase au volume
+    // maximal : pareil ici, pour garder la même force de voix.
     float peak = 0.01F;
     for (std::size_t i = 0; i < chunk.num_samples; i++) {
       peak = std::max(peak, std::abs(chunk.samples[i]));
@@ -317,7 +317,7 @@ int run(int argc, char *argv[]) {
       }
       writeWav(file, audio);
       file.close();
-      // The caller waits for this line: the file is complete once it is out.
+      // L'appelant attend cette ligne : le fichier est alors complet.
       std::cout << output << std::endl;
     }
     if (!args.quiet) {
@@ -329,7 +329,7 @@ int run(int argc, char *argv[]) {
     }
   };
 
-  const auto automaticName = [&, count = 0]() mutable {
+  auto automaticName = [&, count = 0]() mutable {
     const auto now = std::chrono::system_clock::now().time_since_epoch();
     const auto stamp =
         std::chrono::duration_cast<std::chrono::milliseconds>(now).count();
@@ -353,7 +353,7 @@ int run(int argc, char *argv[]) {
             request.value("output_file", fallback));
     }
   } else if (!args.outputFile.empty()) {
-    // A single file: the whole input is one text
+    // Un seul fichier : toute l'entrée forme un seul texte
     std::string text;
     while (readLine(line)) {
       text += (text.empty() ? "" : " ") + line;
